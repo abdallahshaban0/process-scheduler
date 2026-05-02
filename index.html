@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ProcessOS — Scheduling Algorithm Visualizer</title>
+  <link rel="stylesheet" href="src/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">Process<span class="accent">OS</span></span>
+        </div>
+        <span class="tagline">Scheduling Algorithm Visualizer</span>
+      </div>
+      <div class="header-right">
+        <span class="credit-badge">by <a href="https://github.com/abdallahshaban0" target="_blank">@abdallahshaban0</a></span>
+      </div>
+    </header>
+
+    <main class="main-layout">
+
+      <!-- LEFT PANEL: Controls -->
+      <aside class="panel panel-left">
+        <section class="control-section">
+          <h2 class="section-title"><span class="num">01</span> Algorithm</h2>
+          <div class="algo-grid">
+            <button class="algo-btn active" data-algo="fcfs">
+              <span class="algo-abbr">FCFS</span>
+              <span class="algo-name">First Come First Served</span>
+            </button>
+            <button class="algo-btn" data-algo="sjf">
+              <span class="algo-abbr">SJF</span>
+              <span class="algo-name">Shortest Job First</span>
+            </button>
+            <button class="algo-btn" data-algo="srtf">
+              <span class="algo-abbr">SRTF</span>
+              <span class="algo-name">Shortest Remaining Time</span>
+            </button>
+            <button class="algo-btn" data-algo="rr">
+              <span class="algo-abbr">RR</span>
+              <span class="algo-name">Round Robin</span>
+            </button>
+            <button class="algo-btn" data-algo="priority">
+              <span class="algo-abbr">PRI</span>
+              <span class="algo-name">Priority Scheduling</span>
+            </button>
+            <button class="algo-btn" data-algo="ljf">
+              <span class="algo-abbr">LJF</span>
+              <span class="algo-name">Longest Job First</span>
+            </button>
+          </div>
+
+          <div id="rr-options" class="rr-options hidden">
+            <label class="input-label">Time Quantum</label>
+            <div class="input-row">
+              <input type="number" id="quantum" value="2" min="1" max="20" class="text-input" />
+              <span class="input-unit">units</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <h2 class="section-title"><span class="num">02</span> Add Process</h2>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="input-label">Process ID</label>
+              <input type="text" id="pid" placeholder="P1" class="text-input" maxlength="5"/>
+            </div>
+            <div class="form-field">
+              <label class="input-label">Arrival Time</label>
+              <input type="number" id="arrival" placeholder="0" min="0" class="text-input"/>
+            </div>
+            <div class="form-field">
+              <label class="input-label">Burst Time</label>
+              <input type="number" id="burst" placeholder="5" min="1" class="text-input"/>
+            </div>
+            <div class="form-field" id="priority-field" style="display:none">
+              <label class="input-label">Priority</label>
+              <input type="number" id="priority" placeholder="1" min="1" class="text-input"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="add-btn">+ Add Process</button>
+            <button class="btn btn-ghost" id="random-btn">⚄ Random</button>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <h2 class="section-title"><span class="num">03</span> Process Queue</h2>
+          <div id="process-table-wrap">
+            <table class="process-table" id="process-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>AT</th>
+                  <th>BT</th>
+                  <th id="pri-col" style="display:none">PRI</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="process-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state">
+              <span>No processes added yet</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="action-bar">
+          <button class="btn btn-run" id="run-btn">▶ Run Simulation</button>
+          <button class="btn btn-ghost" id="clear-btn">✕ Clear All</button>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: Visualization -->
+      <section class="panel panel-right">
+        <div class="viz-header">
+          <div class="viz-title-row">
+            <h2 id="viz-algo-name" class="viz-title">First Come First Served</h2>
+            <div class="algo-description" id="algo-desc">Processes are executed in the order they arrive. Simple, non-preemptive.</div>
+          </div>
+          <div class="speed-control">
+            <label class="input-label">Animation Speed</label>
+            <input type="range" id="speed" min="100" max="2000" value="600" step="100" class="range-input"/>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">Avg Waiting</span>
+            <span class="stat-value" id="avg-wait">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Turnaround</span>
+            <span class="stat-value" id="avg-tat">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">CPU Utilization</span>
+            <span class="stat-value" id="cpu-util">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Throughput</span>
+            <span class="stat-value" id="throughput">—</span>
+          </div>
+        </div>
+
+        <!-- Gantt Chart -->
+        <div class="viz-section">
+          <h3 class="viz-section-title">Gantt Chart</h3>
+          <div class="gantt-container" id="gantt-container">
+            <div class="gantt-placeholder">Run simulation to see Gantt chart</div>
+          </div>
+          <div class="gantt-timeline" id="gantt-timeline"></div>
+        </div>
+
+        <!-- Process Details Table -->
+        <div class="viz-section">
+          <h3 class="viz-section-title">Process Details</h3>
+          <div id="result-table-wrap">
+            <table class="result-table" id="result-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>Arrival</th>
+                  <th>Burst</th>
+                  <th>Start</th>
+                  <th>Finish</th>
+                  <th>Waiting</th>
+                  <th>Turnaround</th>
+                  <th>Response</th>
+                </tr>
+              </thead>
+              <tbody id="result-tbody"></tbody>
+            </table>
+            <div class="result-placeholder" id="result-placeholder">Results will appear here after simulation</div>
+          </div>
+        </div>
+
+        <!-- Timeline View -->
+        <div class="viz-section">
+          <h3 class="viz-section-title">Execution Timeline</h3>
+          <div class="timeline-wrap" id="timeline-wrap">
+            <div class="timeline-placeholder">Run simulation to see process timeline</div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <script src="src/scheduler.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

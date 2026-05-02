@@ -1,0 +1,29 @@
+# ProcessOS — .gitignore
+# Author: Abdallah Shaban (@abdallahshaban0)
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node (if ever added)
+node_modules/
+package-lock.json
+
+# Build output (if ever added)
+dist/
+build/
+
+# Environment files
+.env
+.env.local
