@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ProcessOS — CPU Scheduling Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css"/>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── HEADER ── -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="var(--neon)" stroke-width="1.5" fill="none"/>
+          <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" fill="var(--neon)" opacity="0.15"/>
+          <circle cx="14" cy="14" r="3" fill="var(--neon)"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Process<span class="brand-os">OS</span></div>
+        <div class="brand-sub">CPU Scheduling Visualizer</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-tab active" data-tab="simulator">Simulator</button>
+      <button class="nav-tab" data-tab="compare">Compare</button>
+      <button class="nav-tab" data-tab="learn">Learn</button>
+    </nav>
+    <div class="header-credit">
+      <span>by</span>
+      <a href="https://github.com/abdallahshaban0" target="_blank">@abdallahshaban0</a>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- TAB: SIMULATOR                            -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="tab-content active" id="tab-simulator">
+    <div class="sim-layout">
+
+      <!-- LEFT PANEL -->
+      <aside class="left-panel">
+
+        <!-- Algorithm Categories -->
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-num">01</span>
+            <span class="section-title">Algorithm</span>
+          </div>
+
+          <div class="algo-category">
+            <div class="category-label">General Purpose</div>
+            <div class="algo-list" id="algo-list-general">
+              <button class="algo-btn active" data-algo="fcfs" data-category="general">
+                <span class="algo-code">FCFS</span>
+                <span class="algo-full">First Come First Served</span>
+                <span class="algo-tag">Non-preemptive</span>
+              </button>
+              <button class="algo-btn" data-algo="sjf" data-category="general">
+                <span class="algo-code">SJF</span>
+                <span class="algo-full">Shortest Job First</span>
+                <span class="algo-tag">Non-preemptive</span>
+              </button>
+              <button class="algo-btn" data-algo="srtf" data-category="general">
+                <span class="algo-code">SRTF</span>
+                <span class="algo-full">Shortest Remaining Time</span>
+                <span class="algo-tag">Preemptive</span>
+              </button>
+              <button class="algo-btn" data-algo="priority" data-category="general">
+                <span class="algo-code">PRI</span>
+                <span class="algo-full">Priority Scheduling</span>
+                <span class="algo-tag">Non-preemptive</span>
+              </button>
+              <button class="algo-btn" data-algo="rr" data-category="general">
+                <span class="algo-code">RR</span>
+                <span class="algo-full">Round Robin</span>
+                <span class="algo-tag">Preemptive</span>
+              </button>
+              <button class="algo-btn" data-algo="mlq" data-category="general">
+                <span class="algo-code">MLQ</span>
+                <span class="algo-full">Multilevel Queue</span>
+                <span class="algo-tag">Multi-queue</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="algo-category">
+            <div class="category-label">Advanced / Real-Time</div>
+            <div class="algo-list">
+              <button class="algo-btn" data-algo="mlfq" data-category="advanced">
+                <span class="algo-code">MLFQ</span>
+                <span class="algo-full">Multilevel Feedback Queue</span>
+                <span class="algo-tag">Adaptive</span>
+              </button>
+              <button class="algo-btn" data-algo="rms" data-category="advanced">
+                <span class="algo-code">RMS</span>
+                <span class="algo-full">Rate Monotonic</span>
+                <span class="algo-tag">Real-time</span>
+              </button>
+              <button class="algo-btn" data-algo="edf" data-category="advanced">
+                <span class="algo-code">EDF</span>
+                <span class="algo-full">Earliest Deadline First</span>
+                <span class="algo-tag">Real-time</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic options per algorithm -->
+          <div id="algo-options" class="algo-options"></div>
+        </div>
+
+        <!-- Add Process -->
+        <div class="panel-section">
+          <div class="section-header">
+            <span class="section-num">02</span>
+            <span class="section-title">Add Process</span>
+          </div>
+          <div class="form-grid" id="form-grid">
+            <div class="field">
+              <label>PID</label>
+              <input type="text" id="f-pid" placeholder="P1" maxlength="5"/>
+            </div>
+            <div class="field">
+              <label>Arrival</label>
+              <input type="number" id="f-arrival" placeholder="0" min="0"/>
+            </div>
+            <div class="field">
+              <label>Burst</label>
+              <input type="number" id="f-burst" placeholder="5" min="1"/>
+            </div>
+            <div class="field hidden" id="f-priority-wrap">
+              <label>Priority</label>
+              <input type="number" id="f-priority" placeholder="1" min="1"/>
+            </div>
+            <div class="field hidden" id="f-period-wrap">
+              <label>Period</label>
+              <input type="number" id="f-period" placeholder="10" min="1"/>
+            </div>
+            <div class="field hidden" id="f-deadline-wrap">
+              <label>Deadline</label>
+              <input type="number" id="f-deadline" placeholder="10" min="1"/>
+            </div>
+            <div class="field hidden" id="f-queue-wrap">
+              <label>Queue #</label>
+              <input type="number" id="f-queue" placeholder="1" min="1" max="3"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-add" id="add-btn">+ Add</button>
+            <button class="btn btn-random" id="random-btn">⚄ Random</button>
+            <button class="btn btn-clear-q" id="clear-btn">✕ Clear</button>
+          </div>
+        </div>
+
+        <!-- Process Queue Table -->
+        <div class="panel-section grow">
+          <div class="section-header">
+            <span class="section-num">03</span>
+            <span class="section-title">Queue</span>
+            <span class="badge" id="queue-badge">0</span>
+          </div>
+          <div class="queue-table-wrap">
+            <table class="queue-table" id="queue-table">
+              <thead id="queue-thead"></thead>
+              <tbody id="queue-tbody"></tbody>
+            </table>
+            <div class="empty-msg" id="empty-msg">No processes — add some above</div>
+          </div>
+        </div>
+
+        <div class="run-bar">
+          <button class="btn btn-run" id="run-btn">▶ Run Simulation</button>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL -->
+      <main class="right-panel">
+
+        <!-- Algo info banner -->
+        <div class="algo-banner" id="algo-banner">
+          <div class="banner-left">
+            <div class="banner-code" id="banner-code">FCFS</div>
+            <div>
+              <div class="banner-name" id="banner-name">First Come First Served</div>
+              <div class="banner-desc" id="banner-desc">Processes are executed in the order they arrive. Simple and non-preemptive.</div>
+            </div>
+          </div>
+          <div class="banner-right">
+            <div class="banner-meta" id="banner-meta"></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><div class="stat-label">Avg Waiting</div><div class="stat-val" id="s-wait">—</div></div>
+          <div class="stat-card"><div class="stat-label">Avg Turnaround</div><div class="stat-val" id="s-tat">—</div></div>
+          <div class="stat-card"><div class="stat-label">CPU Utilization</div><div class="stat-val" id="s-util">—</div></div>
+          <div class="stat-card"><div class="stat-label">Throughput</div><div class="stat-val" id="s-thru">—</div></div>
+          <div class="stat-card"><div class="stat-label">Avg Response</div><div class="stat-val" id="s-resp">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Time</div><div class="stat-val" id="s-total">—</div></div>
+        </div>
+
+        <!-- Gantt Chart -->
+        <div class="viz-card">
+          <div class="viz-card-header">
+            <span class="viz-card-title">Gantt Chart</span>
+            <div class="speed-wrap">
+              <span class="speed-label">Speed</span>
+              <input type="range" id="speed-range" min="50" max="1500" value="500" step="50"/>
+            </div>
+          </div>
+          <div class="gantt-wrap">
+            <div class="gantt-rows" id="gantt-rows">
+              <div class="viz-placeholder">Run simulation to see the Gantt chart</div>
+            </div>
+            <div class="gantt-axis" id="gantt-axis"></div>
+          </div>
+        </div>
+
+        <!-- Queue-level view (for MLQ/MLFQ) -->
+        <div class="viz-card" id="queue-levels-card" style="display:none">
+          <div class="viz-card-header">
+            <span class="viz-card-title">Queue Levels</span>
+          </div>
+          <div id="queue-levels-view"></div>
+        </div>
+
+        <!-- Process Results Table -->
+        <div class="viz-card">
+          <div class="viz-card-header">
+            <span class="viz-card-title">Process Details</span>
+          </div>
+          <div class="result-table-wrap">
+            <table class="result-table">
+              <thead id="result-thead"></thead>
+              <tbody id="result-tbody"></tbody>
+            </table>
+            <div class="viz-placeholder" id="result-placeholder">Results will appear after simulation</div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="viz-card">
+          <div class="viz-card-header">
+            <span class="viz-card-title">Per-Process Timeline</span>
+          </div>
+          <div class="timeline-scroll" id="timeline-scroll">
+            <div class="viz-placeholder">Run simulation to see the timeline</div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- TAB: COMPARE                              -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-compare">
+    <div class="compare-page">
+      <div class="compare-header">
+        <h2>Algorithm Comparison</h2>
+        <p>Run the same process set through all algorithms and compare metrics side-by-side.</p>
+      </div>
+      <div class="compare-controls">
+        <button class="btn btn-run" id="compare-run-btn">▶ Run All Algorithms</button>
+        <button class="btn btn-random" id="compare-random-btn">⚄ Generate Random Processes</button>
+        <span class="compare-note" id="compare-note">Uses the same process list from the Simulator tab</span>
+      </div>
+      <div class="compare-table-wrap" id="compare-table-wrap">
+        <div class="viz-placeholder">Click "Run All Algorithms" to compare</div>
+      </div>
+      <div class="compare-chart-wrap" id="compare-chart-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- TAB: LEARN                                -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-learn">
+    <div class="learn-page" id="learn-page"></div>
+  </div>
+
+</div><!-- /#app -->
+
+<div class="toast" id="toast"></div>
+
+<script src="src/scheduler.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
